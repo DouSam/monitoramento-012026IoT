@@ -1,0 +1,5 @@
+id,lat,lng,temp,hum,status
+Sensor_Norte,-20.9405,-48.4750,28.5,62,Ativo
+Sensor_Sul,-20.9620,-48.4910,29.2,58,Alerta
+Sensor_Leste,-20.9510,-48.4620,27.8,65,Ativo
+Sensor_Oeste,-20.9450,-48.5030,31.0,45,Critico

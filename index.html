@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Monitoramento Offline - Bebedouro</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map { height: 100vh; width: 100%; }
+        .legend { background: white; padding: 10px; position: absolute; bottom: 20px; left: 20px; z-index: 1000; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+    <div class="legend"><b>Conexão Local (Offline Mode)</b></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Inicializa o mapa centralizado em Bebedouro, SP
+        const map = L.map('map').setView([-20.9490, -48.4811], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        async function carregarDadosLocais() {
+            try {
+                // Busca o arquivo CSV que você salvou no Git
+                const response = await fetch('sensores.csv');
+                const data = await response.text();
+                
+                // Processa o CSV (pula o cabeçalho)
+                const linhas = data.split('\n').slice(1);
+                
+                linhas.forEach(linha => {
+                    const colunas = linha.split(',');
+                    if (colunas.length < 6) return;
+
+                    const [id, lat, lng, temp, hum, status] = colunas;
+
+                    // Define a cor do marcador com base no status (Visão Semântica [cite: 2])
+                    const cor = status === 'Critico' ? 'red' : (status === 'Alerta' ? 'orange' : 'green');
+                    
+                    const marker = L.circleMarker([parseFloat(lat), parseFloat(lng)], {
+                        color: cor,
+                        radius: 10,
+                        fillOpacity: 0.8
+                    }).addTo(map);
+
+                    marker.bindPopup(`
+                        <b>${id}</b><br>
+                        Temperatura: ${temp}°C<br>
+                        Humidade: ${hum}%<br>
+                        Status: <b>${status}</b>
+                    `);
+                });
+            } catch (error) {
+                console.error("Erro ao ler arquivo local:", error);
+            }
+        }
+
+        carregarDadosLocais();
+    </script>
+</body>
+</html>
